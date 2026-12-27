@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bangle Studio</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: '#0A0A0C',
+                        charcoal: '#141418',
+                        champagne: '#D4AF37',
+                        champagneLight: '#F3E5AB',
+                        champagneDark: '#9A7B2C',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom luxury styling and animations */
+        body {
+            background-color: #0A0A0C;
+            color: #F5F5F7;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none;
+        }
+
+        .gold-gradient-text {
+            background: linear-gradient(135deg, #F3E5AB 0%, #D4AF37 50%, #9A7B2C 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .gold-gradient-bg {
+            background: linear-gradient(135deg, #E5C158 0%, #C59B27 100%);
+        }
+
+        .gold-gradient-bg:active {
+            background: linear-gradient(135deg, #C59B27 0%, #A67E1E 100%);
+            transform: scale(0.985);
+        }
+
+        .glass-card {
+            background: rgba(20, 20, 24, 0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(212, 175, 55, 0.16);
+        }
+
+        /* Subtle pulsing ring for loading state */
+        @keyframes luxuryPulse {
+            0% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.45);
+            }
+            70% {
+                transform: scale(1);
+                box-shadow: 0 0 0 18px rgba(212, 175, 55, 0);
+            }
+            100% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(212, 175, 55, 0);
+            }
+        }
+
+        .pulse-ring {
+            animation: luxuryPulse 2.2s infinite cubic-bezier(0.4, 0, 0.6, 1);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between px-5 py-6 sm:py-10 selection:bg-champagne/30 selection:text-white">
+
+    <!-- Subtle ambient gold glow at the top -->
+    <div class="fixed top-0 left-1/2 -translate-x-1/2 w-[120vw] h-[35vh] bg-champagne/5 blur-[120px] pointer-events-none rounded-full"></div>
+
+    <!-- Top Header -->
+    <header class="w-full max-w-md flex items-center justify-center gap-2 pt-1 pb-4 relative z-10">
+        <!-- Tiny gold sparkle icon -->
+        <svg class="w-4 h-4 text-champagne" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2L14.39 9.61L22 12L14.39 14.39L12 22L9.61 14.39L2 12L9.61 9.61L12 2Z" />
+        </svg>
+        <h1 class="text-lg font-medium tracking-[0.22em] uppercase text-white/95">
+            Bangle Studio
+        </h1>
+    </header>
+
+    <!-- Main Application Area -->
+    <main class="w-full max-w-md flex-1 flex flex-col items-center justify-center relative z-10 my-auto">
+
+        <!-- Hidden File Input (Supports Gallery & Camera on Mobile/APK) -->
+        <input type="file" id="fileInput" accept="image/*" class="hidden" aria-label="Upload bangle photo">
+
+        <!-- 1. INITIAL / UPLOAD STATE -->
+        <section id="uploadState" class="w-full animate-fade-in flex flex-col items-center gap-6">
+            <button id="uploadZone" type="button" class="w-full glass-card rounded-3xl p-10 sm:p-12 flex flex-col items-center justify-center text-center gap-5 border-dashed border-2 border-champagne/30 hover:border-champagne/60 active:scale-[0.99] transition-all duration-300 cursor-pointer group min-h-[320px]">
+                <div class="w-16 h-16 rounded-full bg-champagne/10 border border-champagne/30 flex items-center justify-center group-hover:scale-105 transition-transform duration-300">
+                    <!-- Upload / Camera Icon -->
+                    <svg class="w-7 h-7 text-champagne" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                    </svg>
+                </div>
+                <div class="space-y-1.5">
+                    <p class="text-xl font-medium text-white tracking-tight">Upload Photo</p>
+                    <p class="text-xs text-white/45 font-light tracking-wide">Tap to select or capture your bangle</p>
+                </div>
+            </button>
+
+            <!-- Disabled Placeholder Download Button to reflect the 2-option simplicity -->
+            <button type="button" disabled class="w-full py-4 px-6 rounded-2xl bg-white/5 border border-white/10 text-white/30 text-sm font-medium tracking-wider uppercase cursor-not-allowed flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                Download HD Image
+            </button>
+        </section>
+
+        <!-- 2. LOADING / ENHANCING STATE -->
+        <section id="loadingState" class="hidden w-full flex-col items-center justify-center gap-8 animate-fade-in">
+            <!-- Neat preview of the uploaded original image with subtle overlay -->
+            <div class="relative w-full aspect-[9/16] max-h-[58vh] rounded-3xl overflow-hidden glass-card flex items-center justify-center shadow-2xl">
+                <img id="previewImg" src="" alt="Original bangle preview" class="w-full h-full object-cover opacity-35 blur-[2px] scale-105 transition-all duration-700">
+                
+                <!-- Calming Gold Loading Indicator Overlay -->
+                <div class="absolute inset-0 flex flex-col items-center justify-center gap-5 bg-black/40 p-6 text-center">
+                    <div class="w-16 h-16 rounded-full border border-champagne/60 bg-obsidian/80 flex items-center justify-center pulse-ring">
+                        <svg class="w-7 h-7 text-champagne animate-spin" style="animation-duration: 3s;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+                        </svg>
+                    </div>
+                    <div class="space-y-1.5">
+                        <p class="text-base font-medium gold-gradient-text tracking-wide">Enhancing your bangle...</p>
+                        <p class="text-xs text-white/50 font-light">Crafting studio lighting &amp; 9:16 composition</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. RESULT STATE (Edited 9:16 Image + Download) -->
+        <section id="resultState" class="hidden w-full flex-col items-center gap-5 animate-fade-in">
+            <!-- Prominent 9:16 Result Container -->
+            <div class="relative w-full aspect-[9/16] max-h-[60vh] rounded-3xl overflow-hidden glass-card shadow-[0_20px_50px_rgba(0,0,0,0.85)] border border-champagne/30">
+                <img id="resultImg" src="" alt="Enhanced 9:16 luxury bangle" class="w-full h-full object-cover">
+            </div>
+
+            <!-- Primary Golden Download Button -->
+            <button id="downloadBtn" type="button" class="w-full py-4 px-6 rounded-2xl gold-gradient-bg text-obsidian text-sm font-semibold tracking-wider uppercase shadow-[0_8px_24px_rgba(212,175,55,0.28)] transition-all duration-200 flex items-center justify-center gap-2.5 cursor-pointer">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                Download HD Image
+            </button>
+
+            <!-- Subtle Upload Another Option -->
+            <button id="uploadAnotherBtn" type="button" class="py-2 px-4 text-xs text-white/55 hover:text-champagneLight tracking-widest uppercase transition-colors cursor-pointer">
+                Upload Another
+            </button>
+        </section>
+
+        <!-- 4. ERROR STATE -->
+        <section id="errorState" class="hidden w-full glass-card rounded-3xl p-8 flex-col items-center text-center gap-5 animate-fade-in border border-red-500/20">
+            <div class="w-12 h-12 rounded-full bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-400">
+                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+                </svg>
+            </div>
+            <div class="space-y-1.5">
+                <p class="text-base font-medium text-white">Enhancement Failed</p>
+                <p id="errorMessage" class="text-xs text-white/55 font-light leading-relaxed max-w-[260px]">
+                    We couldn't enhance your photo right now. Please try again.
+                </p>
+            </div>
+            <div class="w-full flex flex-col gap-3 pt-2">
+                <button id="tryAgainBtn" type="button" class="w-full py-3.5 px-6 rounded-2xl gold-gradient-bg text-obsidian text-xs font-semibold tracking-wider uppercase cursor-pointer transition-all">
+                    Try Again
+                </button>
+                <button id="errorUploadBtn" type="button" class="py-2 text-xs text-white/50 hover:text-white tracking-wider uppercase cursor-pointer">
+                    Upload Another Photo
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Minimal Footer spacer -->
+    <footer class="h-2"></footer>
+
+    <script>
+        // ============================================================
+        // CONFIGURATION & HARDCODED PROMPT
+        // ============================================================
+        // Leave apiKey empty for automatic Canvas runtime injection,
+        // or insert your Gemini API key here before wrapping into an APK.
+        const apiKey = "";
+        const MODEL_NAME = "gemini-3.1-flash-image";
+        const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${apiKey}`;
+
+        // EXACT hardcoded professional jewellery photography prompt
+        const BANGLE_PROMPT = `Enhance and professionally edit the uploaded image to make it look elegant, luxurious, visually appealing, and aesthetically beautiful.
+1. Main Focus – The Bangle (Highest Priority)
+The bangle must remain the absolute hero of the image. Make it the first thing viewers notice when they look at the picture. Use professional lighting, sharp focus, refined contrast, and subtle depth of field to highlight its beauty.
+2. Preserve the Original Bangle – Extremely Important
+Do NOT alter the original bangle in any way. Preserve its exact original:
+- Design, pattern, and craftsmanship.
+- Shape, size, thickness, and proportions.
+- Original colors, shades, and materials.
+- Texture, detailing, and every tiny decorative element.
+Do not redesign, regenerate, replace, distort, simplify, or add any artificial details to the bangle. It must look exactly like the real original product. Maintain complete visual accuracy.
+3. Professional Photography & Color Grading
+Apply premium product-photography techniques:
+- Professional luxury-style color grading.
+- Beautiful, balanced lighting and natural highlights.
+- Rich but realistic colors.
+- Improved sharpness, clarity, and image quality.
+- Soft, natural shadows and elegant contrast.
+- A sophisticated, premium aesthetic.
+4. Background & Decoration
+Feel free to improve, replace, or adjust the background color if it enhances the overall composition. You may add a few beautiful flowers, delicate petals, or subtle decorative elements around the bangle if they genuinely complement the product.
+However, keep decorations minimal, tasteful, and secondary. Never let them compete with or distract attention from the bangle.
+5. Composition & Framing
+Adjust the framing, angle, cropping, or camera perspective if necessary to create a more attractive product presentation. You may bring the camera closer to the bangle to make it more prominent and detailed, provided its original appearance and proportions remain unchanged.
+6. Final Output
+The final image should look like a high-end professional jewellery product photograph suitable for a luxury jewellery brand, online store, or premium social media advertisement.
+STRICT RULE: The bangle's original appearance must remain 100% faithful to the uploaded photograph. Improve everything around it, but do not change the product itself.
+Make the result realistic, elegant, clean, premium, and eye-catching. Avoid excessive editing, artificial effects, unnecessary decorations, and an AI-generated appearance.
+7. Ultra-Sharp Quality & Irresistible Visual Appeal
+Make the image exceptionally sharp, crisp, detailed, and visually captivating. Enhance the resolution and fine details so that even when someone views the image on a smartphone screen, the bangle looks stunning, luxurious, and incredibly attractive.
+- Achieve ultra-sharp product focus with crystal-clear details.
+- Enhance micro-textures, reflections, edges, and natural highlights without altering the original bangle.
+- Make the bangle visually pop from the background using professional lighting and depth.
+- Create an irresistible luxury-shopping appeal that instantly captures attention.
+- Make viewers feel an immediate desire to own this beautiful piece of jewellery.
+- Use sophisticated commercial jewellery photography techniques that make the product look valuable, desirable, and worth purchasing.
+- Optimize the composition for smartphone screens and social media shopping.
+- Ensure the final image looks like a premium jewellery brand's professional advertising campaign.
+Psychological Visual Appeal: The image should create a strong first impression and an emotional desire to purchase. Make the bangle look so beautiful and well-presented that viewers naturally feel tempted to buy it.
+IMPORTANT: Never sacrifice product authenticity for visual attractiveness. Do not exaggerate shine, change colors, invent details, or modify the original bangle. Make the presentation irresistible, not the product artificial.
+8. TikTok & YouTube Shorts Vertical Format
+Convert the entire image into a professional vertical 9:16 aspect ratio (1080 × 1920 pixels), perfectly optimized for TikTok, YouTube Shorts, and Instagram Reels.
+- Recompose the image specifically for vertical smartphone screens.
+- Keep the bangle large, centered, prominent, and clearly visible.
+- Do not simply stretch the original image or crop out important parts of the bangle.
+- Maintain proper spacing and balanced composition.
+- Ensure the bangle remains the first thing viewers notice.
+9. Replace Human Hand with a White Mannequin Hand
+If the original photograph contains a real human hand, completely replace it with an elegant, realistic, premium white jewellery-display mannequin hand.
+- The mannequin hand must have a smooth, clean, pure-white finish.
+- It should look like a professional jewellery display model used in luxury jewellery stores.
+- Maintain a natural, graceful hand pose and realistic finger proportions.
+- Remove all visible human skin, fingers, nails, and other human body parts.
+- Make the mannequin hand look realistic and professionally photographed, not cartoonish or artificial.
+10. Preserve the Bangle at All Costs
+The original bangle must remain exactly the same as in the uploaded photograph. Transfer it naturally onto the white mannequin hand without changing its original design, dimensions, colors, patterns, thickness, texture, or decorative details.
+Do not let the mannequin hand cover important details of the bangle.
+Final Goal: Create an ultra-sharp, luxurious, professional jewellery advertisement in a perfect 9:16 TikTok format. The white mannequin hand should elegantly showcase the original bangle, making the jewellery look exceptionally attractive and desirable.
+STRICT NEGATIVE INSTRUCTIONS: No real human skin, no human hand, no extra fingers, no distorted fingers, no redesigned bangle, no altered jewellery details, no blurry output, no horizontal composition, and no unnecessary decorations.
+11. Mannequin Hand – Optional, Not Mandatory
+Adding a mannequin hand is NOT compulsory.
+- If the original image already contains a human hand, replace it with an elegant white jewellery-display mannequin hand.
+- If the original image has no hand, do NOT add a mannequin hand unnecessarily.
+- Only introduce a white mannequin hand when it genuinely improves the product presentation, makes the bangle look more attractive, or helps showcase how it looks when worn.
+- Use your creative judgment. If the bangle looks more beautiful without a hand, keep it hand-free.
+- Never add unnecessary objects or elements just to fill empty space.
+The ultimate priority is to make the bangle look exceptionally beautiful while maintaining a clean, premium composition.
+12. Ultra-High Resolution & Quality Preservation
+Every final image must have exceptionally high resolution and professional image quality.
+- Generate and export at 1080 × 1920 pixels minimum, with a 9:16 aspect ratio.
+- Preserve fine details, textures, sharp edges, and realistic lighting.
+- Avoid pixelation, compression artifacts, blur, noise, and unwanted distortions.
+- Use high-quality image processing and export settings.
+- Ensure the image remains crisp and detailed even when uploaded to TikTok, Facebook, Instagram, or other social media platforms.
+- Avoid unnecessary resizing, repeated compression, or quality degradation.
+- Keep the original bangle's details crystal clear, even when viewers zoom in.
+FINAL QUALITY REQUIREMENT: The output must be social-media-ready, ultra-sharp, high-resolution, and professionally polished. It must not look pixelated, blurry, stretched, or damaged after uploading.
+Creative Freedom: Make only those changes that genuinely improve the image. Do not add unnecessary hands, flowers, decorations, or background elements. Quality, realism, product authenticity, and visual appeal always come first.
+13. Premium Brand Watermark & Image Protection
+Add the exact watermark text "@kundanglitz" to every final edited image.
+- Position: Lower-right corner, with elegant and balanced spacing from the edges.
+- Typography: Delicate, flowing, sophisticated handwritten script font.
+- Size: Modest and subtle, but clearly readable when viewed on a smartphone.
+- Color: Automatically adapt to the background using muted warm rose-gray, soft dusty gold, or a faint translucent light tone.
+- Effects: Match the surrounding background's lighting, grain, texture, depth of field, and natural soft shadows.
+- Opacity: Naturally balanced so the watermark blends beautifully into the photograph without becoming distracting.
+- Style: Elegant, premium, luxurious, and consistent with a high-end jewellery brand identity.
+IMPORTANT WATERMARK RULES:
+1. Always use the exact spelling: @kundanglitz.
+2. Never misspell, distort, duplicate, or replace the watermark.
+3. Do not place it over the bangle or any important product details.
+4. Make it difficult to remove cleanly without damaging the photograph, while keeping the overall image aesthetically beautiful.
+5. Keep the watermark in the lower-right area consistently across all images.
+6. Do not change the original bangle, subjects, composition, or aspect ratio just to accommodate the watermark.
+FINAL OBJECTIVE: Every image should look like an original, professionally branded jewellery photograph from Kundan Glitz, with a tasteful signature watermark that establishes brand identity and discourages unauthorized reuse.`;
+
+        // ============================================================
+        // DOM ELEMENTS & STATE
+        // ============================================================
+        const fileInput = document.getElementById('fileInput');
+        const uploadZone = document.getElementById('uploadZone');
+        const uploadState = document.getElementById('uploadState');
+        const loadingState = document.getElementById('loadingState');
+        const resultState = document.getElementById('resultState');
+        const errorState = document.getElementById('errorState');
+
+        const previewImg = document.getElementById('previewImg');
+        const resultImg = document.getElementById('resultImg');
+        const errorMessage = document.getElementById('errorMessage');
+
+        const downloadBtn = document.getElementById('downloadBtn');
+        const uploadAnotherBtn = document.getElementById('uploadAnotherBtn');
+        const tryAgainBtn = document.getElementById('tryAgainBtn');
+        const errorUploadBtn = document.getElementById('errorUploadBtn');
+
+        let lastUploadedBase64 = null;
+        let lastUploadedMime = null;
+        let generatedDataUrl = null;
+
+        // ============================================================
+        // UI STATE MANAGEMENT
+        // ============================================================
+        function showState(state) {
+            uploadState.classList.add('hidden');
+            uploadState.classList.remove('flex');
+            loadingState.classList.add('hidden');
+            loadingState.classList.remove('flex');
+            resultState.classList.add('hidden');
+            resultState.classList.remove('flex');
+            errorState.classList.add('hidden');
+            errorState.classList.remove('flex');
+
+            if (state === 'upload') {
+                uploadState.classList.remove('hidden');
+                uploadState.classList.add('flex');
+            } else if (state === 'loading') {
+                loadingState.classList.remove('hidden');
+                loadingState.classList.add('flex');
+            } else if (state === 'result') {
+                resultState.classList.remove('hidden');
+                resultState.classList.add('flex');
+            } else if (state === 'error') {
+                errorState.classList.remove('hidden');
+                errorState.classList.add('flex');
+            }
+        }
+
+        // ============================================================
+        // API CALL WITH EXPONENTIAL BACKOFF
+        // ============================================================
+        async function fetchWithRetry(url, options, maxRetries = 3) {
+            let delay = 1000;
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                const response = await fetch(url, options);
+                if (response.ok) {
+                    return response;
+                }
+                if (attempt < maxRetries && (response.status === 429 || response.status >= 500)) {
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2;
+                    continue;
+                }
+                return response;
+            }
+        }
+
+        async function enhanceBangleImage(base64Data, mimeType) {
+            showState('loading');
+
+            const payload = {
+                contents: [{
+                    role: "user",
+                    parts: [
+                        { text: BANGLE_PROMPT },
+                        {
+                            inlineData: {
+                                mimeType: mimeType || "image/jpeg",
+                                data: base64Data
+                            }
+                        }
+                    ]
+                }],
+                generationConfig: {
+                    responseModalities: ["IMAGE"],
+                    imageConfig: {
+                        aspectRatio: "9:16"
+                    }
+                }
+            };
+
+            try {
+                const response = await fetchWithRetry(API_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Service returned status ${response.status}`);
+                }
+
+                const result = await response.json();
+                const part = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+
+                if (!part || !part.inlineData?.data) {
+                    throw new Error("No enhanced image was returned. Please try another photo.");
+                }
+
+                const outputMime = part.inlineData.mimeType || "image/png";
+                generatedDataUrl = `data:${outputMime};base64,${part.inlineData.data}`;
+
+                resultImg.src = generatedDataUrl;
+                showState('result');
+
+            } catch (err) {
+                errorMessage.textContent = "We couldn't enhance your photo right now. Please check your connection and try again.";
+                showState('error');
+            }
+        }
+
+        // ============================================================
+        // FILE READING & EVENT LISTENERS
+        // ============================================================
+        function handleFileSelected(file) {
+            if (!file || !file.type.startsWith('image/')) {
+                errorMessage.textContent = "Please select a valid image file (JPG, PNG, or WebP).";
+                showState('error');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const fullDataUrl = e.target.result;
+                previewImg.src = fullDataUrl;
+
+                // Extract pure base64 payload & MIME type
+                const commaIndex = fullDataUrl.indexOf(',');
+                lastUploadedBase64 = fullDataUrl.substring(commaIndex + 1);
+                lastUploadedMime = file.type;
+
+                // Automatically start enhancing
+                enhanceBangleImage(lastUploadedBase64, lastUploadedMime);
+            };
+            reader.onerror = function() {
+                errorMessage.textContent = "Could not read the selected image. Please try again.";
+                showState('error');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Trigger file chooser
+        uploadZone.addEventListener('click', () => {
+            fileInput.value = '';
+            fileInput.click();
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files?.[0];
+            if (file) {
+                handleFileSelected(file);
+            }
+        });
+
+        // Download HD 9:16 Image directly to device
+        downloadBtn.addEventListener('click', () => {
+            if (!generatedDataUrl) return;
+            const link = document.createElement('a');
+            link.href = generatedDataUrl;
+            link.download = `bangle-studio-${Date.now()}.png`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        });
+
+        // Upload another photo
+        uploadAnotherBtn.addEventListener('click', () => {
+            fileInput.value = '';
+            generatedDataUrl = null;
+            showState('upload');
+        });
+
+        errorUploadBtn.addEventListener('click', () => {
+            fileInput.value = '';
+            showState('upload');
+        });
+
+        // Try again with the last uploaded image
+        tryAgainBtn.addEventListener('click', () => {
+            if (lastUploadedBase64) {
+                enhanceBangleImage(lastUploadedBase64, lastUploadedMime);
+            } else {
+                showState('upload');
+            }
+        });
+    </script>
+</body>
+</html>
